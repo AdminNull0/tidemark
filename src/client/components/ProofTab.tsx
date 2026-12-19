@@ -14,44 +14,61 @@ export function ProofTab({ snapshot }: Props) {
   ];
 
   return (
-    <div style={{ display: 'grid', gap: '16px' }}>
+    <div className="desk-split">
       <section className="panel" aria-label="Deployed Stellar Testnet Contracts">
-        <h2 style={{ margin: '0 0 10px', fontSize: '15px' }}>Deployed Soroban Contracts (Stellar Testnet · Protocol {snapshot.protocolVersion})</h2>
-        <div style={{ display: 'grid', gap: '8px' }}>
-          {rows.map(([name, id]) => (
-            <div key={name} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '8px', padding: '8px 10px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 600 }}>{name}</span>
-              <a
-                href={`https://stellar.expert/explorer/testnet/contract/${id}`}
-                target="_blank"
-                rel="noreferrer"
-                className="mono"
-                style={{ fontSize: '12px', color: 'var(--accent-primary)', wordBreak: 'break-all' }}
-              >
-                {id}
-              </a>
-            </div>
-          ))}
+        <div className="panel-header">
+          <h2 className="panel-title">Deployed Soroban Contracts (Protocol {snapshot.protocolVersion})</h2>
+          <span className="status-pill ok">TESTNET VERIFIED</span>
+        </div>
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Contract</th>
+                <th>Contract ID</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([name, id]) => (
+                <tr key={name}>
+                  <td>{name}</td>
+                  <td className="hash-cell">
+                    <a href={`https://stellar.expert/explorer/testnet/contract/${id}`} target="_blank" rel="noreferrer">
+                      {id} ↗
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
       <section className="panel" aria-label="Confirmed Proof Transactions">
-        <h2 style={{ margin: '0 0 10px', fontSize: '15px' }}>Confirmed On-Chain Proof Transactions ({proofTransactions.length})</h2>
-        <div style={{ display: 'grid', gap: '6px' }}>
-          {proofTransactions.map((tx) => (
-            <div key={tx.txHash} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '8px', padding: '6px 10px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px', fontSize: '12px' }}>
-              <span className="mono">{tx.label}</span>
-              <a
-                href={tx.explorerUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mono"
-                style={{ color: 'var(--accent-primary)' }}
-              >
-                {tx.txHash.slice(0, 12)}…{tx.txHash.slice(-8)} ↗
-              </a>
-            </div>
-          ))}
+        <div className="panel-header">
+          <h2 className="panel-title">Confirmed Proof Transactions ({proofTransactions.length})</h2>
+        </div>
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Tx Hash</th>
+              </tr>
+            </thead>
+            <tbody>
+              {proofTransactions.map((tx) => (
+                <tr key={tx.txHash}>
+                  <td className="mono">{tx.label}</td>
+                  <td className="hash-cell">
+                    <a href={tx.explorerUrl} target="_blank" rel="noreferrer">
+                      {tx.txHash.slice(0, 14)}…{tx.txHash.slice(-8)} ↗
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>

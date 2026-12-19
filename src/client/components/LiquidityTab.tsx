@@ -12,61 +12,82 @@ export function LiquidityTab({ snapshot, balances, busy, onExecute }: Props) {
   const [supplyAmount, setSupplyAmount] = useState('5000');
 
   return (
-    <section className="panel" aria-label="USDC Liquidity Pool">
-      <h2 style={{ margin: '0 0 6px', fontSize: '15px' }}>tUSDC Liquidity Vault</h2>
-      <p style={{ margin: '0 0 14px', color: 'var(--text-muted)', fontSize: '12px' }}>
-        Supply tUSDC to underwrite RWA T-Bill repos and earn deterministic repo APR + protocol settlement fees.
-      </p>
+    <div className="desk-split">
+      <section className="panel" aria-label="Vault Accounting">
+        <div className="panel-header">
+          <h2 className="panel-title">tUSDC Vault Accounting</h2>
+          <span className="status-pill ok">SHARE PRICE ${snapshot.pool.sharePrice.toFixed(4)}</span>
+        </div>
+        <div className="panel-body">
+          <div className="metrics-preview">
+            <div className="preview-item">
+              <span className="preview-k">Total Supplied</span>
+              <span className="preview-v">${snapshot.pool.totalSupplied.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            </div>
+            <div className="preview-item">
+              <span className="preview-k">Available Liquidity</span>
+              <span className="preview-v">${snapshot.pool.availableLiquidity.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            </div>
+            <div className="preview-item">
+              <span className="preview-k">Utilization</span>
+              <span className="preview-v">{snapshot.pool.utilizationPct.toFixed(2)}%</span>
+            </div>
+            <div className="preview-item">
+              <span className="preview-k">Protocol Fees Earned</span>
+              <span className="preview-v">${snapshot.pool.totalFeesEarned.toFixed(2)}</span>
+            </div>
+            <div className="preview-item">
+              <span className="preview-k">Your LP Shares</span>
+              <span className="preview-v">{balances ? balances.lpShares.toLocaleString() : '—'}</span>
+            </div>
+            <div className="preview-item">
+              <span className="preview-k">Your tUSDC Balance</span>
+              <span className="preview-v">{balances ? balances.tusdc.toLocaleString() : '—'}</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px', marginBlockEnd: '14px' }}>
-        <div style={{ padding: '10px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Supplied</div>
-          <div className="mono tabular-nums" style={{ fontSize: '16px', fontWeight: 600 }}>${snapshot.pool.totalSupplied.toLocaleString()}</div>
+      <section className="panel" aria-label="Supply Liquidity">
+        <div className="panel-header">
+          <h2 className="panel-title">Supply tUSDC Liquidity</h2>
         </div>
-        <div style={{ padding: '10px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Available Liquidity</div>
-          <div className="mono tabular-nums" style={{ fontSize: '16px', fontWeight: 600 }}>${snapshot.pool.availableLiquidity.toLocaleString()}</div>
+        <div className="panel-body">
+          <div className="field-group">
+            <label className="field-label" htmlFor="tm-supply">
+              <span>Amount (tUSDC)</span>
+              <span className="mono">7 decimals</span>
+            </label>
+            <input
+              id="tm-supply"
+              type="number"
+              min="1"
+              step="500"
+              className="input tabular-nums"
+              value={supplyAmount}
+              onChange={(e) => setSupplyAmount(e.target.value)}
+            />
+          </div>
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="btn"
+              disabled={Boolean(busy) || !balances}
+              onClick={() => onExecute('faucet_usdc', { action: 'faucet_drip', token: 'tusdc', amount: 10000 })}
+            >
+              {busy === 'faucet_usdc' ? 'Minting…' : 'Faucet +10,000 tUSDC'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={Boolean(busy) || !balances || !(Number(supplyAmount) > 0)}
+              onClick={() => onExecute('supply_usdc', { action: 'supply_usdc', amount: Number(supplyAmount) })}
+            >
+              {busy === 'supply_usdc' ? 'Supplying…' : 'Supply tUSDC'}
+            </button>
+          </div>
         </div>
-        <div style={{ padding: '10px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Utilization</div>
-          <div className="mono tabular-nums" style={{ fontSize: '16px', fontWeight: 600 }}>{snapshot.pool.utilizationPct.toFixed(1)}%</div>
-        </div>
-        <div style={{ padding: '10px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Your LP Shares</div>
-          <div className="mono tabular-nums" style={{ fontSize: '16px', fontWeight: 600 }}>{balances ? balances.lpShares.toLocaleString() : '—'}</div>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'flex-end' }}>
-        <label style={{ display: 'grid', gap: '4px', fontSize: '12px' }}>
-          <span>Supply Amount (tUSDC)</span>
-          <input
-            type="number"
-            min="1"
-            step="500"
-            value={supplyAmount}
-            onChange={(e) => setSupplyAmount(e.target.value)}
-            className="tabular-nums"
-            style={{ padding: '8px 10px', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-          />
-        </label>
-        <button
-          type="button"
-          disabled={Boolean(busy) || !balances}
-          onClick={() => onExecute('faucet_usdc', { action: 'faucet_drip', token: 'tusdc', amount: 10000 })}
-          style={{ padding: '8px 12px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-        >
-          {busy === 'faucet_usdc' ? 'Minting…' : 'Faucet +10,000 tUSDC'}
-        </button>
-        <button
-          type="button"
-          disabled={Boolean(busy) || !balances || !(Number(supplyAmount) > 0)}
-          onClick={() => onExecute('supply_usdc', { action: 'supply_usdc', amount: Number(supplyAmount) })}
-          style={{ padding: '8px 14px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--accent-primary)', color: 'var(--surface-canvas)', fontWeight: 600, border: 'none', borderRadius: '4px' }}
-        >
-          {busy === 'supply_usdc' ? 'Supplying…' : 'Supply tUSDC'}
-        </button>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

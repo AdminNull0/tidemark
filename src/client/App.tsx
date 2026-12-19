@@ -50,6 +50,18 @@ export function App() {
     void refreshMarket();
   }, [refreshMarket]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === '1') setTab('desk');
+      if (e.key === '2') setTab('liquidity');
+      if (e.key === '3') setTab('oracle');
+      if (e.key === '4') setTab('proof');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   async function handleConnectSession() {
     setWalletBusy('session');
     setTxError(null);
@@ -104,11 +116,11 @@ export function App() {
     }
   }
 
-  const navItems: Array<{ id: TabId; label: string }> = [
-    { id: 'desk', label: 'Repo Desk' },
-    { id: 'liquidity', label: 'tUSDC Vault' },
-    { id: 'oracle', label: 'OracleGuard & Attack Lab' },
-    { id: 'proof', label: 'On-Chain Proof' },
+  const navItems: Array<{ id: TabId; label: string; key: string }> = [
+    { id: 'desk', label: 'Repo Desk', key: '1' },
+    { id: 'liquidity', label: 'tUSDC Vault', key: '2' },
+    { id: 'oracle', label: 'OracleGuard Lab', key: '3' },
+    { id: 'proof', label: 'On-Chain Proof', key: '4' },
   ];
 
   return (
@@ -121,61 +133,60 @@ export function App() {
               <button
                 key={item.id}
                 type="button"
-                className={`nav-item ${tab === item.id ? 'active' : ''}`}
+                className="nav-item"
                 aria-current={tab === item.id ? 'page' : undefined}
                 onClick={() => setTab(item.id)}
-                style={{
-                  background: tab === item.id ? 'var(--surface-recessed)' : 'transparent',
-                  color: tab === item.id ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  textAlign: 'start',
-                  borderRadius: '4px',
-                }}
               >
-                <span>{item.label}</span>
+                <span className="nav-item-label">{item.label}</span>
+                <kbd className="keycap">{item.key}</kbd>
               </button>
             ))}
           </nav>
         </div>
 
-        <div style={{ paddingBlockStart: '12px', borderBlockStart: '1px solid var(--border-hairline)', fontSize: '11px', color: 'var(--text-muted)' }}>
-          <div className="mono">STELLAR TESTNET · P{snapshot?.protocolVersion ?? 30}</div>
-          <div className="mono tabular-nums">Ledger #{snapshot?.latestLedger ?? '…'}</div>
+        <div className="sidebar-footer">
+          <div className="sidebar-footer-title">STELLAR SOROBAN TESTNET</div>
+          <div className="sidebar-footer-row">
+            <span>Protocol</span>
+            <span className="mono">P{snapshot?.protocolVersion ?? 30}</span>
+          </div>
+          <div className="sidebar-footer-row">
+            <span>Ledger</span>
+            <span className="mono tabular-nums">#{snapshot?.latestLedger ?? '…'}</span>
+          </div>
         </div>
       </aside>
 
-      <main style={{ padding: '20px', maxInlineSize: '1160px', inlineSize: '100%' }}>
-        <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBlockEnd: '18px', paddingBlockEnd: '14px', borderBlockEnd: '1px solid var(--border-hairline)' }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: '18px', letterSpacing: '-0.01em' }}>
-              TideMark Institutional RWA Repo Terminal
-            </h1>
-            <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-              3-Feed OracleGuard · Protocol 30 Muxed Vaults · Live Soroban Testnet Settlement
-            </p>
+      <div className="workspace-column">
+        <header className="topbar">
+          <div className="topbar-left">
+            <span className="topbar-crumb">TIDEMARK / {tab.toUpperCase()}</span>
+            <span className={`status-pill ${snapshot?.oracle.healthy ? 'ok' : 'warn'}`}>
+              ORACLE {snapshot?.oracle.healthy ? 'HEALTHY' : 'SYNCING'} · {snapshot?.oracle.spreadBps ?? 0} BPS
+            </span>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+          <div className="topbar-actions">
             {wallet ? (
-              <div className="mono tabular-nums" style={{ fontSize: '12px', padding: '6px 10px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-                {wallet.mode === 'session' ? 'Session' : 'Freighter'}: {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
+              <span className="status-pill ok tabular-nums">
+                {wallet.mode === 'session' ? 'SESSION' : 'FREIGHTER'} {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
                 {balances && ` · ${balances.tbill.toLocaleString()} tTBILL · ${balances.tusdc.toLocaleString()} tUSDC`}
-              </div>
+              </span>
             ) : (
               <>
                 <button
                   type="button"
+                  className="btn btn-primary"
                   disabled={Boolean(walletBusy)}
                   onClick={handleConnectSession}
-                  style={{ padding: '8px 12px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--accent-primary)', color: 'var(--surface-canvas)', fontWeight: 600, border: 'none', borderRadius: '4px' }}
                 >
                   {walletBusy === 'session' ? 'Funding via Friendbot…' : '1-Click Testnet Signer'}
                 </button>
                 <button
                   type="button"
+                  className="btn"
                   disabled={Boolean(walletBusy)}
                   onClick={handleConnectFreighter}
-                  style={{ padding: '8px 12px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
                 >
                   {walletBusy === 'freighter' ? 'Connecting…' : 'Connect Freighter'}
                 </button>
@@ -184,67 +195,85 @@ export function App() {
           </div>
         </header>
 
-        {txNotice && (
-          <div role="status" style={{ marginBlockEnd: '14px', padding: '10px 12px', background: 'var(--surface-recessed)', border: '1px solid var(--accent-primary)', borderRadius: '4px', fontSize: '12px' }}>
-            <span>{txNotice.text}</span>
-            {txNotice.url && (
-              <>
-                {' '}
-                <a href={txNotice.url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)' }}>
-                  View on Stellar Expert ↗
+        <main className="content-area">
+          <section className="editorial-lead">
+            <h1>Institutional RWA T-Bill Repo &amp; Instant Liquidity Desk</h1>
+            <p>
+              Borrow deterministic tUSDC against tokenized T-Bills on Stellar Protocol 30.{' '}
+              <span>Every borrow enforces a live 3-feed OracleGuard quorum and routes collateral through M… muxed vaults.</span>
+            </p>
+          </section>
+
+          {txNotice && (
+            <div role="status" className="decision-card">
+              <span>{txNotice.text}</span>
+              {txNotice.url && (
+                <a href={txNotice.url} target="_blank" rel="noreferrer">
+                  Inspect confirmed transaction on Stellar Expert ↗
                 </a>
-              </>
-            )}
-          </div>
-        )}
-        {txError && (
-          <div role="alert" style={{ marginBlockEnd: '14px', padding: '10px 12px', background: 'var(--surface-recessed)', border: '1px solid var(--status-danger)', borderRadius: '4px', fontSize: '12px', color: 'var(--status-danger)' }}>
-            {txError}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+          {txError && (
+            <div role="alert" className="status-pill danger">
+              {txError}
+            </div>
+          )}
+          {loadError && (
+            <div role="alert" className="status-pill danger">
+              {loadError}
+            </div>
+          )}
 
-        {loadError && (
-          <div role="alert" style={{ padding: '14px', border: '1px solid var(--status-danger)', borderRadius: '4px' }}>
-            {loadError}
-          </div>
-        )}
+          {!snapshot && !loadError && (
+            <div className="panel">
+              <div className="panel-body">Synchronizing live Soroban Testnet ledger state…</div>
+            </div>
+          )}
 
-        {!snapshot && !loadError && (
-          <div style={{ padding: '24px', color: 'var(--text-muted)' }}>Loading live Stellar Testnet state…</div>
-        )}
+          {snapshot && (
+            <>
+              <section className="kpi-strip" aria-label="Market Telemetry">
+                <div className="kpi-cell">
+                  <span className="kpi-label">TBILL Guarded Median</span>
+                  <span className="kpi-value">${snapshot.oracle.medianUsd.toFixed(4)}</span>
+                  <span className="kpi-meta">3-feed quorum · TTL 7d</span>
+                </div>
+                <div className="kpi-cell">
+                  <span className="kpi-label">Oracle Spread</span>
+                  <span className="kpi-value">{snapshot.oracle.spreadBps} bps</span>
+                  <span className="kpi-meta">Breaker at {snapshot.oracle.maxSpreadBps} bps</span>
+                </div>
+                <div className="kpi-cell">
+                  <span className="kpi-label">Vault Liquidity</span>
+                  <span className="kpi-value">${snapshot.pool.totalSupplied.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                  <span className="kpi-meta">{snapshot.pool.utilizationPct.toFixed(1)}% utilized</span>
+                </div>
+                <div className="kpi-cell">
+                  <span className="kpi-label">On-Chain Repos</span>
+                  <span className="kpi-value">{snapshot.pool.activePositions} / {snapshot.pool.totalPositions}</span>
+                  <span className="kpi-meta">Max LTV {snapshot.pool.maxLtvBps / 100}% · Fee {snapshot.pool.protocolFeeBps} bps</span>
+                </div>
+              </section>
 
-        {snapshot && (
-          <>
-            <section aria-label="Market Telemetry" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px', marginBlockEnd: '18px' }}>
-              <div style={{ padding: '12px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>TBILL Guarded Median</div>
-                <div className="mono tabular-nums" style={{ fontSize: '18px', fontWeight: 600 }}>${snapshot.oracle.medianUsd.toFixed(4)}</div>
-              </div>
-              <div style={{ padding: '12px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Oracle Spread</div>
-                <div className="mono tabular-nums" style={{ fontSize: '18px', fontWeight: 600 }}>{snapshot.oracle.spreadBps} / {snapshot.oracle.maxSpreadBps} bps</div>
-              </div>
-              <div style={{ padding: '12px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pool Liquidity</div>
-                <div className="mono tabular-nums" style={{ fontSize: '18px', fontWeight: 600 }}>${snapshot.pool.totalSupplied.toLocaleString()}</div>
-              </div>
-              <div style={{ padding: '12px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Active Repos</div>
-                <div className="mono tabular-nums" style={{ fontSize: '18px', fontWeight: 600 }}>{snapshot.pool.activePositions} / {snapshot.pool.totalPositions}</div>
-              </div>
-            </section>
-
-            {tab === 'desk' && (
-              <DeskTab snapshot={snapshot} balances={balances} busy={txBusy} onExecute={handleExecute} />
-            )}
-            {tab === 'liquidity' && (
-              <LiquidityTab snapshot={snapshot} balances={balances} busy={txBusy} onExecute={handleExecute} />
-            )}
-            {tab === 'oracle' && <OracleLabTab snapshot={snapshot} />}
-            {tab === 'proof' && <ProofTab snapshot={snapshot} />}
-          </>
-        )}
-      </main>
+              {tab === 'desk' && (
+                <DeskTab
+                  snapshot={snapshot}
+                  balances={balances}
+                  busy={txBusy}
+                  onConnectSession={handleConnectSession}
+                  onExecute={handleExecute}
+                />
+              )}
+              {tab === 'liquidity' && (
+                <LiquidityTab snapshot={snapshot} balances={balances} busy={txBusy} onExecute={handleExecute} />
+              )}
+              {tab === 'oracle' && <OracleLabTab snapshot={snapshot} />}
+              {tab === 'proof' && <ProofTab snapshot={snapshot} />}
+            </>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

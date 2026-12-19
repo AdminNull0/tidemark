@@ -41,96 +41,135 @@ export function OracleLabTab({ snapshot }: Props) {
     }
   }
 
+  const median = snapshot.oracle.medianUsd || 1.042;
+  const bandHalf = median * (snapshot.oracle.maxSpreadBps / 20000);
+  const minAxis = median - bandHalf * 1.8;
+  const maxAxis = median + bandHalf * 1.8;
+  const yFor = (price: number) => {
+    const ratio = (price - minAxis) / (maxAxis - minAxis || 1);
+    return Math.max(22, Math.min(168, 168 - ratio * 146));
+  };
+  const yMedian = yFor(median);
+  const yBandTop = yFor(median + bandHalf);
+  const yBandBottom = yFor(median - bandHalf);
+
   return (
-    <div style={{ display: 'grid', gap: '16px' }}>
-      <section className="panel" aria-label="OracleGuard 3-Feed Quorum">
-        <h2 style={{ margin: '0 0 8px', fontSize: '15px' }}>OracleGuard 3-Feed Quorum</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
-          {snapshot.oracle.feeds.map((feed) => (
-            <div key={feed.publisher} style={{ padding: '10px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 600 }}>{feed.label}</div>
-              <div className="mono tabular-nums" style={{ fontSize: '16px', marginBlock: '4px' }}>${feed.priceUsd.toFixed(4)}</div>
-              <div className="mono" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                {feed.publisher.slice(0, 8)}…{feed.publisher.slice(-4)}
+    <div className="desk-split">
+      <section className="panel" aria-label="OracleGuard 3-Feed Band Chart">
+        <div className="panel-header">
+          <h2 className="panel-title">OracleGuard 3-Feed Median &amp; Spread Band</h2>
+          <span className={`status-pill ${snapshot.oracle.healthy ? 'ok' : 'danger'}`}>
+            {snapshot.oracle.spreadBps} / {snapshot.oracle.maxSpreadBps} BPS
+          </span>
+        </div>
+        <div className="panel-body">
+          <svg viewBox="0 0 560 190" className="oracle-svg" role="img" aria-label="OracleGuard 3-feed spread chart">
+            <title>OracleGuard 3-Feed Quorum Spread</title>
+            <line className="oracle-svg-grid" x1="56" y1="30" x2="540" y2="30" />
+            <line className="oracle-svg-grid" x1="56" y1="95" x2="540" y2="95" />
+            <line className="oracle-svg-grid" x1="56" y1="160" x2="540" y2="160" />
+            <rect
+              className="oracle-svg-band"
+              x="56"
+              y={yBandTop}
+              width="484"
+              height={Math.max(4, yBandBottom - yBandTop)}
+            />
+            <line className="oracle-svg-median" x1="56" y1={yMedian} x2="540" y2={yMedian} />
+            <text className="oracle-svg-label" x="6" y={yMedian + 4}>${median.toFixed(4)}</text>
+            {snapshot.oracle.feeds.map((feed, idx) => {
+              const cx = 150 + idx * 145;
+              const cy = yFor(feed.priceUsd);
+              return (
+                <g key={feed.publisher}>
+                  <circle className="oracle-svg-dot" cx={cx} cy={cy} r="6" />
+                  <text className="oracle-svg-label" x={cx - 40} y={cy - 12}>
+                    {feed.label.split(' ')[0]} ${feed.priceUsd.toFixed(4)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Feed Publisher</th>
+                  <th>Account</th>
+                  <th className="num">Quote (USD)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {snapshot.oracle.feeds.map((feed) => (
+                  <tr key={feed.publisher}>
+                    <td>{feed.label}</td>
+                    <td className="hash-cell">{feed.publisher.slice(0, 8)}…{feed.publisher.slice(-6)}</td>
+                    <td className="num">${feed.priceUsd.toFixed(4)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <section className="panel" aria-label="Soroban VM Attack Lab">
+          <div className="panel-header">
+            <h2 className="panel-title">Soroban VM Attack Lab</h2>
+            <span className="status-pill warn">LIVE RPC REVERT</span>
+          </div>
+          <div className="panel-body">
+            <div className="topbar-actions">
+              <button type="button" className="btn btn-danger" disabled={Boolean(attackBusy)} onClick={() => runScenario('spread_poison')}>
+                {attackBusy === 'spread_poison' ? 'Simulating…' : 'Spread Poison (>150 bps)'}
+              </button>
+              <button type="button" className="btn" disabled={Boolean(attackBusy)} onClick={() => runScenario('stale_feed')}>
+                {attackBusy === 'stale_feed' ? 'Simulating…' : 'Stale Feed TTL'}
+              </button>
+              <button type="button" className="btn" disabled={Boolean(attackBusy)} onClick={() => runScenario('ltv_breach')}>
+                {attackBusy === 'ltv_breach' ? 'Simulating…' : 'LTV Breach (>85%)'}
+              </button>
+            </div>
+            {attackErr && <div className="status-pill danger">{attackErr}</div>}
+            {attackResult && (
+              <div className="decision-card">
+                <div className="mono">
+                  {attackResult.rejected ? 'REVERTED ON-CHAIN' : 'ACCEPTED'} · {attackResult.contractErrorName} (code {attackResult.contractErrorCode ?? 'n/a'})
+                </div>
+                <p className="workflow-desc">{attackResult.summary}</p>
+                <div className="hash-cell">{attackResult.rawError}</div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            )}
+          </div>
+        </section>
 
-      <section className="panel" aria-label="Live Soroban VM Attack Lab">
-        <h2 style={{ margin: '0 0 6px', fontSize: '15px' }}>Soroban VM Attack Lab (Live RPC Revert Proof)</h2>
-        <p style={{ margin: '0 0 12px', color: 'var(--text-muted)', fontSize: '12px' }}>
-          Simulate adversarial inputs directly against the deployed Stellar Testnet Soroban VM to verify atomic contract reverts.
-        </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          <button
-            type="button"
-            disabled={Boolean(attackBusy)}
-            onClick={() => runScenario('spread_poison')}
-            style={{ padding: '8px 12px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-          >
-            {attackBusy === 'spread_poison' ? 'Simulating…' : 'Test Spread Poison (>150 bps)'}
-          </button>
-          <button
-            type="button"
-            disabled={Boolean(attackBusy)}
-            onClick={() => runScenario('stale_feed')}
-            style={{ padding: '8px 12px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-          >
-            {attackBusy === 'stale_feed' ? 'Simulating…' : 'Test Stale Feed TTL'}
-          </button>
-          <button
-            type="button"
-            disabled={Boolean(attackBusy)}
-            onClick={() => runScenario('ltv_breach')}
-            style={{ padding: '8px 12px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-          >
-            {attackBusy === 'ltv_breach' ? 'Simulating…' : 'Test LTV Breach (>85%)'}
-          </button>
-        </div>
-        {attackErr && <p style={{ color: 'var(--status-danger)', fontSize: '12px', marginBlockStart: '10px' }}>{attackErr}</p>}
-        {attackResult && (
-          <div style={{ marginBlockStart: '12px', padding: '12px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-            <div className="mono" style={{ fontSize: '12px', fontWeight: 600, color: attackResult.rejected ? 'var(--accent-primary)' : 'var(--status-danger)' }}>
-              {attackResult.rejected ? 'REVERTED ON-CHAIN' : 'ACCEPTED'} · {attackResult.contractErrorName} (code {attackResult.contractErrorCode ?? 'n/a'})
-            </div>
-            <p style={{ margin: '6px 0 4px', fontSize: '12px' }}>{attackResult.summary}</p>
-            <div className="mono" style={{ fontSize: '11px', color: 'var(--text-muted)', wordBreak: 'break-all' }}>{attackResult.rawError}</div>
+        <section className="panel" aria-label="AI Treasury Risk Brief">
+          <div className="panel-header">
+            <h2 className="panel-title">Treasury Risk Brief</h2>
+            <button type="button" className="btn" disabled={briefBusy} onClick={runBrief}>
+              {briefBusy ? 'Analyzing…' : 'Generate Brief'}
+            </button>
           </div>
-        )}
-      </section>
-
-      <section className="panel" aria-label="AI Treasury Risk Brief">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '15px' }}>Live Ledger Risk Brief</h2>
-            <p style={{ margin: '2px 0 0', color: 'var(--text-muted)', fontSize: '12px' }}>
-              Generated from current Stellar Testnet ledger #{snapshot.latestLedger} via Null AI Gateway.
-            </p>
+          <div className="panel-body">
+            {briefErr && <div className="status-pill warn">{briefErr}</div>}
+            {brief ? (
+              <div className="decision-card">
+                <div className="mono">[{brief.stance}] {brief.headline} · {brief.confidence}</div>
+                <ul>
+                  {brief.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                </ul>
+                <div className="workflow-desc">Action: {brief.recommendedAction}</div>
+              </div>
+            ) : (
+              <p className="workflow-desc">
+                Evaluates current ledger #{snapshot.latestLedger} liquidity, utilization, and OracleGuard spread via Null AI Gateway.
+              </p>
+            )}
           </div>
-          <button
-            type="button"
-            disabled={briefBusy}
-            onClick={runBrief}
-            style={{ padding: '8px 12px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-          >
-            {briefBusy ? 'Analyzing…' : 'Generate Risk Brief'}
-          </button>
-        </div>
-        {briefErr && <p style={{ color: 'var(--status-danger)', fontSize: '12px', marginBlockStart: '10px' }}>{briefErr}</p>}
-        {brief && (
-          <div style={{ marginBlockStart: '12px', padding: '12px', background: 'var(--surface-recessed)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}>
-            <div className="mono" style={{ fontSize: '12px', fontWeight: 600 }}>
-              [{brief.stance}] {brief.headline} ({brief.confidence})
-            </div>
-            <ul style={{ margin: '8px 0', paddingInlineStart: '18px', fontSize: '12px' }}>
-              {brief.bullets.map((b, i) => <li key={i}>{b}</li>)}
-            </ul>
-            <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Action: {brief.recommendedAction}</div>
-          </div>
-        )}
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

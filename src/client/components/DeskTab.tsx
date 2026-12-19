@@ -6,13 +6,14 @@ interface Props {
   snapshot: MarketSnapshot;
   balances: AccountBalances | null;
   busy: string | null;
+  onConnectSession: () => Promise<void>;
   onExecute: (action: string, payload: Record<string, unknown>) => Promise<void>;
 }
 
-export function DeskTab({ snapshot, balances, busy, onExecute }: Props) {
+export function DeskTab({ snapshot, balances, busy, onConnectSession, onExecute }: Props) {
   const [collateral, setCollateral] = useState('5000');
   const [borrow, setBorrow] = useState('3500');
-  const [termDays, setTermDays] = useState(14);
+  const [termDays, setTermDays] = useState<7 | 14 | 30>(14);
   const [vaultMemoId, setVaultMemoId] = useState('2048');
 
   const colNum = Number(collateral) || 0;
@@ -22,87 +23,199 @@ export function DeskTab({ snapshot, balances, busy, onExecute }: Props) {
   const ltvPct = colUsd > 0 ? (borrowNum / colUsd) * 100 : 0;
   const maxLtvPct = snapshot.pool.maxLtvBps / 100;
   const ltvValid = colNum > 0 && borrowNum > 0 && ltvPct <= maxLtvPct;
+  const aprLabel = termDays === 7 ? '5.80%' : termDays === 14 ? '6.20%' : '6.80%';
+  const muxedAddr = deriveMuxedVaultAddress(snapshot.manifest.accounts.admin, Number(vaultMemoId) || 1);
 
   return (
-    <div style={{ display: 'grid', gap: '16px' }}>
-      <section className="panel" aria-label="Open Guarded Repo">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '12px' }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '15px' }}>Open RWA T-Bill Repo</h2>
-            <p style={{ margin: '2px 0 0', color: 'var(--text-muted)', fontSize: '12px' }}>
-              Cross-contract OracleGuard check · Protocol 30 muxed vault routing
-            </p>
+    <>
+      <section className="workflow-strip" aria-label="Quickstart Execution Steps">
+        <div className="workflow-step">
+          <div className="workflow-step-head">
+            <span className="workflow-idx">01 · FUND SIGNER</span>
+            <span className={`status-pill ${balances ? 'ok' : ''}`}>{balances ? 'READY' : 'STEP 1'}</span>
           </div>
-          <span className="mono tabular-nums" style={{ fontSize: '12px', color: 'var(--accent-primary)' }}>
-            NAV ${nav.toFixed(4)} · Max LTV {maxLtvPct.toFixed(0)}%
-          </span>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
-          <label style={{ display: 'grid', gap: '4px', fontSize: '12px' }}>
-            <span>Collateral (tTBILL)</span>
-            <input
-              type="number"
-              min="1"
-              step="100"
-              value={collateral}
-              onChange={(e) => setCollateral(e.target.value)}
-              className="tabular-nums"
-              style={{ padding: '8px 10px', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-            />
-          </label>
-          <label style={{ display: 'grid', gap: '4px', fontSize: '12px' }}>
-            <span>Borrow (tUSDC)</span>
-            <input
-              type="number"
-              min="1"
-              step="100"
-              value={borrow}
-              onChange={(e) => setBorrow(e.target.value)}
-              className="tabular-nums"
-              style={{ padding: '8px 10px', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-            />
-          </label>
-          <label style={{ display: 'grid', gap: '4px', fontSize: '12px' }}>
-            <span>Term (Days)</span>
-            <select
-              value={termDays}
-              onChange={(e) => setTermDays(Number(e.target.value))}
-              style={{ padding: '8px 10px', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-            >
-              <option value={7}>7 days · 5.80% APR</option>
-              <option value={14}>14 days · 6.20% APR</option>
-              <option value={30}>30 days · 6.80% APR</option>
-            </select>
-          </label>
-          <label style={{ display: 'grid', gap: '4px', fontSize: '12px' }}>
-            <span>Muxed Vault Memo ID</span>
-            <input
-              type="number"
-              min="1"
-              value={vaultMemoId}
-              onChange={(e) => setVaultMemoId(e.target.value)}
-              className="tabular-nums"
-              style={{ padding: '8px 10px', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-            />
-          </label>
-        </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBlockStart: '14px', paddingBlockStart: '12px', borderBlockStart: '1px solid var(--border-hairline)' }}>
-          <div className="mono tabular-nums" style={{ fontSize: '12px', color: ltvValid ? 'var(--text-secondary)' : 'var(--status-danger)' }}>
-            Projected LTV: {ltvPct.toFixed(2)}% · Collateral Value: ${colUsd.toFixed(2)} · Muxed: {deriveMuxedVaultAddress(snapshot.manifest.accounts.admin, Number(vaultMemoId) || 1).slice(0, 10)}…
-          </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              disabled={Boolean(busy) || !balances}
-              onClick={() => onExecute('faucet_tbill', { action: 'faucet_drip', token: 'tbill', amount: 10000 })}
-              style={{ padding: '8px 12px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-            >
-              {busy === 'faucet_tbill' ? 'Minting…' : 'Faucet +10,000 tTBILL'}
+          <p className="workflow-desc">Create an in-memory Testnet keypair funded via Friendbot, or connect Freighter.</p>
+          {!balances && (
+            <button type="button" className="btn" disabled={Boolean(busy)} onClick={onConnectSession}>
+              1-Click Friendbot Signer
             </button>
+          )}
+        </div>
+        <div className="workflow-step">
+          <div className="workflow-step-head">
+            <span className="workflow-idx">02 · MINT COLLATERAL</span>
+            <span className={`status-pill ${balances && balances.tbill > 0 ? 'ok' : ''}`}>
+              {balances ? `${balances.tbill.toLocaleString()} tTBILL` : 'STEP 2'}
+            </span>
+          </div>
+          <p className="workflow-desc">Drip tokenized T-Bills on Stellar Testnet directly from the `tTBILL` Soroban contract.</p>
+          <button
+            type="button"
+            className="btn"
+            disabled={Boolean(busy) || !balances}
+            onClick={() => onExecute('faucet_tbill', { action: 'faucet_drip', token: 'tbill', amount: 10000 })}
+          >
+            {busy === 'faucet_tbill' ? 'Minting…' : 'Faucet +10,000 tTBILL'}
+          </button>
+        </div>
+        <div className="workflow-step">
+          <div className="workflow-step-head">
+            <span className="workflow-idx">03 · SETTLE REPO</span>
+            <span className="status-pill ok">ORACLE {snapshot.oracle.spreadBps} BPS</span>
+          </div>
+          <p className="workflow-desc">Borrow tUSDC against tTBILL with atomic 3-feed OracleGuard verification & muxed routing.</p>
+        </div>
+      </section>
+
+      <div className="desk-split">
+        <section className="panel" aria-label="Live On-Chain Repo Positions">
+          <div className="panel-header">
+            <h2 className="panel-title">Live On-Chain Repo Positions ({snapshot.positions.length})</h2>
+            <span className="status-pill ok">LEDGER #{snapshot.latestLedger}</span>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Borrower</th>
+                  <th>Muxed Vault</th>
+                  <th className="num">Collateral</th>
+                  <th className="num">Debt (tUSDC)</th>
+                  <th className="num">Health</th>
+                  <th>Status</th>
+                  <th className="num">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {snapshot.positions.map((pos) => {
+                  const hfPct = Math.min(100, Math.round((pos.healthFactorBps / 15000) * 100));
+                  const hfClass = pos.healthFactorBps < 11000 ? 'danger' : pos.healthFactorBps < 12500 ? 'warn' : '';
+                  return (
+                    <tr key={pos.id}>
+                      <td className="mono">#{pos.id}</td>
+                      <td className="hash-cell">{pos.borrower.slice(0, 6)}…{pos.borrower.slice(-4)}</td>
+                      <td className="mono">M…#{pos.vaultMemoId}</td>
+                      <td className="num">{pos.collateralTbill.toLocaleString()} tTBILL</td>
+                      <td className="num">${pos.totalDebtUsdc.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                      <td className="num">
+                        <span className="hf-track" aria-hidden="true">
+                          <span className={`hf-fill ${hfClass}`} style={{ inlineSize: `${hfPct}%` }} />
+                        </span>
+                        {(pos.currentLtvBps / 100).toFixed(1)}%
+                      </td>
+                      <td>
+                        <span className={`status-pill ${pos.status === 'Active' ? 'ok' : ''}`}>{pos.status}</span>
+                      </td>
+                      <td className="num">
+                        {pos.status === 'Active' && balances && pos.borrower === balances.address ? (
+                          <button
+                            type="button"
+                            className="btn"
+                            disabled={Boolean(busy)}
+                            onClick={() => onExecute(`repay_${pos.id}`, { action: 'repay_repo', positionId: pos.id })}
+                          >
+                            {busy === `repay_${pos.id}` ? 'Repaying…' : 'Repay'}
+                          </button>
+                        ) : (
+                          <span className="mono">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="panel" aria-label="Open Guarded Repo Order Ticket">
+          <div className="panel-header">
+            <h2 className="panel-title">Repo Order Ticket</h2>
+            <div className="segmented" role="group" aria-label="Repo Term Days">
+              {([7, 14, 30] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={termDays === d}
+                  onClick={() => setTermDays(d)}
+                >
+                  {d}d
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="panel-body">
+            <div className="field-group">
+              <label className="field-label" htmlFor="tm-col">
+                <span>Collateral (tTBILL)</span>
+                <span className="mono">NAV ${nav.toFixed(4)}</span>
+              </label>
+              <input
+                id="tm-col"
+                type="number"
+                min="1"
+                step="100"
+                className="input tabular-nums"
+                value={collateral}
+                onChange={(e) => setCollateral(e.target.value)}
+              />
+            </div>
+
+            <div className="field-group">
+              <label className="field-label" htmlFor="tm-borrow">
+                <span>Borrow Principal (tUSDC)</span>
+                <span className="mono">Max LTV {maxLtvPct.toFixed(0)}%</span>
+              </label>
+              <input
+                id="tm-borrow"
+                type="number"
+                min="1"
+                step="100"
+                className="input tabular-nums"
+                value={borrow}
+                onChange={(e) => setBorrow(e.target.value)}
+              />
+            </div>
+
+            <div className="field-group">
+              <label className="field-label" htmlFor="tm-memo">
+                <span>Protocol 30 Muxed Vault Memo ID</span>
+                <span className="mono">{muxedAddr.slice(0, 10)}…</span>
+              </label>
+              <input
+                id="tm-memo"
+                type="number"
+                min="1"
+                className="input tabular-nums"
+                value={vaultMemoId}
+                onChange={(e) => setVaultMemoId(e.target.value)}
+              />
+            </div>
+
+            <div className="metrics-preview">
+              <div className="preview-item">
+                <span className="preview-k">Projected LTV</span>
+                <span className="preview-v">{ltvPct.toFixed(2)}%</span>
+              </div>
+              <div className="preview-item">
+                <span className="preview-k">Fixed Term APR</span>
+                <span className="preview-v">{aprLabel} ({termDays}d)</span>
+              </div>
+              <div className="preview-item">
+                <span className="preview-k">Collateral Value</span>
+                <span className="preview-v">${colUsd.toFixed(2)}</span>
+              </div>
+              <div className="preview-item">
+                <span className="preview-k">Oracle Guard</span>
+                <span className="preview-v">{snapshot.oracle.healthy ? 'CLEAR' : 'HALTED'}</span>
+              </div>
+            </div>
+
             <button
               type="button"
+              className="btn btn-primary"
               disabled={Boolean(busy) || !balances || !ltvValid}
               onClick={() =>
                 onExecute('open_repo', {
@@ -113,60 +226,12 @@ export function DeskTab({ snapshot, balances, busy, onExecute }: Props) {
                   vaultMemoId: Number(vaultMemoId) || 1,
                 })
               }
-              style={{ padding: '8px 14px', minBlockSize: '36px', cursor: 'pointer', background: 'var(--accent-primary)', color: 'var(--surface-canvas)', fontWeight: 600, border: 'none', borderRadius: '4px' }}
             >
-              {busy === 'open_repo' ? 'Executing on Testnet…' : 'Open Guarded Repo'}
+              {busy === 'open_repo' ? 'Settling on Stellar Testnet…' : 'Open Guarded Repo'}
             </button>
           </div>
-        </div>
-      </section>
-
-      <section className="panel" aria-label="On-Chain Repo Positions">
-        <h2 style={{ margin: '0 0 12px', fontSize: '15px' }}>Live On-Chain Repo Positions ({snapshot.positions.length})</h2>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ inlineSize: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-            <thead>
-              <tr style={{ textAlign: 'start', borderBlockEnd: '1px solid var(--border-hairline)', color: 'var(--text-muted)' }}>
-                <th style={{ padding: '8px 6px', textAlign: 'start' }}>ID</th>
-                <th style={{ padding: '8px 6px', textAlign: 'start' }}>Borrower</th>
-                <th style={{ padding: '8px 6px', textAlign: 'start' }}>Vault Memo</th>
-                <th style={{ padding: '8px 6px', textAlign: 'end' }}>Collateral</th>
-                <th style={{ padding: '8px 6px', textAlign: 'end' }}>Debt (tUSDC)</th>
-                <th style={{ padding: '8px 6px', textAlign: 'end' }}>LTV</th>
-                <th style={{ padding: '8px 6px', textAlign: 'start' }}>Status</th>
-                <th style={{ padding: '8px 6px', textAlign: 'end' }}>Action</th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {snapshot.positions.map((pos) => (
-                <tr key={pos.id} style={{ borderBlockEnd: '1px solid var(--border-hairline)' }}>
-                  <td className="mono" style={{ padding: '8px 6px' }}>#{pos.id}</td>
-                  <td className="mono" style={{ padding: '8px 6px' }}>{pos.borrower.slice(0, 6)}…{pos.borrower.slice(-4)}</td>
-                  <td className="mono" style={{ padding: '8px 6px' }}>M…#{pos.vaultMemoId}</td>
-                  <td style={{ padding: '8px 6px', textAlign: 'end' }}>{pos.collateralTbill.toLocaleString()} tTBILL</td>
-                  <td style={{ padding: '8px 6px', textAlign: 'end' }}>${pos.totalDebtUsdc.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
-                  <td style={{ padding: '8px 6px', textAlign: 'end' }}>{(pos.currentLtvBps / 100).toFixed(1)}%</td>
-                  <td style={{ padding: '8px 6px' }}>{pos.status}</td>
-                  <td style={{ padding: '8px 6px', textAlign: 'end' }}>
-                    {pos.status === 'Active' && balances && pos.borrower === balances.address ? (
-                      <button
-                        type="button"
-                        disabled={Boolean(busy)}
-                        onClick={() => onExecute(`repay_${pos.id}`, { action: 'repay_repo', positionId: pos.id })}
-                        style={{ padding: '4px 10px', minBlockSize: '28px', cursor: 'pointer', background: 'var(--surface-recessed)', color: 'var(--text-primary)', border: '1px solid var(--border-hairline)', borderRadius: '4px' }}
-                      >
-                        {busy === `repay_${pos.id}` ? 'Repaying…' : 'Repay'}
-                      </button>
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)' }}>—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   );
 }
