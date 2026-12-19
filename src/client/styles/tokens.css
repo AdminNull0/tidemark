@@ -1,0 +1,52 @@
+/* W3C DTCG 2025.10 Three-Tier Token Contract — Swiss Treasury Ledger (OKLCH) */
+:root {
+  color-scheme: dark;
+
+  /* Semantic Surfaces (tonal obsidian elevation — zero blurred drop shadows) */
+  --surface-canvas: oklch(0.13 0.009 250);
+  --surface-sidebar: oklch(0.15 0.010 250);
+  --surface-panel: oklch(0.17 0.010 250);
+  --surface-subpanel: oklch(0.195 0.011 250);
+  --surface-recessed: oklch(0.105 0.008 250);
+  --surface-overlay: oklch(0.145 0.010 250);
+
+  /* Semantic Hairlines & Borders */
+  --border-hairline: oklch(0.27 0.013 250);
+  --border-strong: oklch(0.38 0.016 250);
+  --border-grid-rail: oklch(1 0 0 / 0.045);
+
+  /* Semantic Typography Ink */
+  --text-primary: oklch(0.95 0.007 82);
+  --text-secondary: oklch(0.75 0.011 250);
+  --text-muted: oklch(0.62 0.011 250);
+  --text-on-accent: oklch(0.14 0.015 72);
+
+  /* Single Primary Accent: Warm Treasury Brass */
+  --accent-primary: oklch(0.77 0.145 72);
+  --accent-hover: oklch(0.82 0.14 72);
+  --accent-tint: oklch(0.77 0.145 72 / 0.14);
+  --accent-border: oklch(0.77 0.145 72 / 0.45);
+
+  /* Semantic Telemetry States ONLY */
+  --state-ok: oklch(0.73 0.145 155);
+  --state-ok-tint: oklch(0.73 0.145 155 / 0.14);
+  --state-warn: oklch(0.79 0.145 80);
+  --state-warn-tint: oklch(0.79 0.145 80 / 0.14);
+  --state-danger: oklch(0.66 0.205 26);
+  --state-danger-tint: oklch(0.66 0.205 26 / 0.15);
+
+  /* Typography & Rhythm */
+  --font-sans: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --header-height: 56px;
+  --sidebar-width: 236px;
+}
+
+@supports (color: color(display-p3 0.85 0.62 0.20)) {
+  :root {
+    --accent-primary: oklch(0.78 0.15 72);
+  }
+}

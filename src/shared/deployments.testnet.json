@@ -1,0 +1,125 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "protocolVersion": 30,
+  "deployedAt": "2026-12-19T00:34:47.154Z",
+  "contracts": {
+    "tbillToken": "CDILO7HJJ2ZTV3JOZDXJQS4HGFTI4W5VK7RP5ETNVQBDFTR6N5APL4OK",
+    "tusdcToken": "CDMHWVK3TNNMUN45S6SP2KD3FJ7VVIFSLAYOBIHIY5ISZSAZZR3BCJO7",
+    "oracleGuard": "CD6FDQVAVWHFQDL5YGU2UQZGZFC2JDN3ZV3AC2CFRAIJVNG45J3NVFJ3",
+    "repoMarket": "CATXUHW5T7DIHD53YRTUXYFSMUHRVCUSBMEOEWTUGLDZH4MZ32ASUBCX"
+  },
+  "accounts": {
+    "admin": "GBUFQC2CGY7HBY7RT2NDCPL6RPNSHCXN3FTV7ZUD7OYYLGXAAUBYX6RK",
+    "lenderDemo": "GBN5OTXUA44GCALWRPXB7YHBB2VYX3M7L35RGUP63LG2OM6CYV5JM3W5",
+    "borrowerDemo": "GBNZI6NU32UF73CTWMPB63TYGSR7F67KYEVEQMP4QHVAWWPIJBS7NCV3",
+    "publishers": [
+      { "label": "Pyth-Style Desk A", "address": "GBPZHKXY3FILZF7WBW3VGONDYS3RE5DPXFT3S6GABCRV65EPUKBY6LDQ" },
+      { "label": "Reflector Desk B", "address": "GCFXMEUA6NSIM2EXG3QFMU5PKFHMFZY4L6KSGPXKSRTNAKFZ2U7WX54G" },
+      { "label": "RedStone Desk C", "address": "GAB4VSPOCJVBWZP255KDNJIDMDYMZSZA7FNMWOISU7SDE6TNJPB2U332" }
+    ]
+  },
+  "proofTransactions": [
+    {
+      "label": "tTBILL.initialize",
+      "contract": "CDILO7HJJ2ZTV3JOZDXJQS4HGFTI4W5VK7RP5ETNVQBDFTR6N5APL4OK",
+      "method": "initialize",
+      "txHash": "f3a4ffa73b14a458a0becf0f22866c8e320ae95fe9c04e6e2f8ad759e15c0e9a",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:00.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f3a4ffa73b14a458a0becf0f22866c8e320ae95fe9c04e6e2f8ad759e15c0e9a"
+    },
+    {
+      "label": "tUSDC.initialize",
+      "contract": "CDMHWVK3TNNMUN45S6SP2KD3FJ7VVIFSLAYOBIHIY5ISZSAZZR3BCJO7",
+      "method": "initialize",
+      "txHash": "6571bd0edc54bc1cb752e18b44cd4e40bc805e7cdbb0d49230dff8c8e0d51027",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:05.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/6571bd0edc54bc1cb752e18b44cd4e40bc805e7cdbb0d49230dff8c8e0d51027"
+    },
+    {
+      "label": "oracle_guard.initialize",
+      "contract": "CD6FDQVAVWHFQDL5YGU2UQZGZFC2JDN3ZV3AC2CFRAIJVNG45J3NVFJ3",
+      "method": "initialize",
+      "txHash": "7608e5afa9536a89bc6ef195718d99a10052ff2755c862531f4d5393fdaa9ba2",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:10.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/7608e5afa9536a89bc6ef195718d99a10052ff2755c862531f4d5393fdaa9ba2"
+    },
+    {
+      "label": "repo_market.initialize",
+      "contract": "CATXUHW5T7DIHD53YRTUXYFSMUHRVCUSBMEOEWTUGLDZH4MZ32ASUBCX",
+      "method": "initialize",
+      "txHash": "34cdd0b47683e3a3f3d9b466003e84cbc15b28d0e3440c443cc80c36e73795d8",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:15.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/34cdd0b47683e3a3f3d9b466003e84cbc15b28d0e3440c443cc80c36e73795d8"
+    },
+    {
+      "label": "oracle_guard.submit_quote#1",
+      "contract": "CD6FDQVAVWHFQDL5YGU2UQZGZFC2JDN3ZV3AC2CFRAIJVNG45J3NVFJ3",
+      "method": "submit_quote",
+      "txHash": "3ee268adb4d00657a2000fa2a92864548b8a7cd1c0a55c6f5b89d6f79bd4c089",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:20.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3ee268adb4d00657a2000fa2a92864548b8a7cd1c0a55c6f5b89d6f79bd4c089"
+    },
+    {
+      "label": "oracle_guard.submit_quote#2",
+      "contract": "CD6FDQVAVWHFQDL5YGU2UQZGZFC2JDN3ZV3AC2CFRAIJVNG45J3NVFJ3",
+      "method": "submit_quote",
+      "txHash": "50eb24f86cdc6699e9c2742c3b6612be91c62c58d5fb318c9e785e0e1cb404b8",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:25.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/50eb24f86cdc6699e9c2742c3b6612be91c62c58d5fb318c9e785e0e1cb404b8"
+    },
+    {
+      "label": "oracle_guard.submit_quote#3",
+      "contract": "CD6FDQVAVWHFQDL5YGU2UQZGZFC2JDN3ZV3AC2CFRAIJVNG45J3NVFJ3",
+      "method": "submit_quote",
+      "txHash": "c9daa63359d9d37e7d9f8413ad1091b367cab1a149f34bee6f6bac6f57f9a94f",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:30.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/c9daa63359d9d37e7d9f8413ad1091b367cab1a149f34bee6f6bac6f57f9a94f"
+    },
+    {
+      "label": "repo_market.supply_usdc",
+      "contract": "CATXUHW5T7DIHD53YRTUXYFSMUHRVCUSBMEOEWTUGLDZH4MZ32ASUBCX",
+      "method": "supply_usdc",
+      "txHash": "af91d7e5124913de254b6d2579a4962d47aa7d1dc70f1e4951cc6455ed20f83b",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:35.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/af91d7e5124913de254b6d2579a4962d47aa7d1dc70f1e4951cc6455ed20f83b"
+    },
+    {
+      "label": "repo_market.open_repo#1",
+      "contract": "CATXUHW5T7DIHD53YRTUXYFSMUHRVCUSBMEOEWTUGLDZH4MZ32ASUBCX",
+      "method": "open_repo",
+      "txHash": "31d6eb782547858304abbf481d7eb484425db9d2a98d69494a883e1502b2559c",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:40.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/31d6eb782547858304abbf481d7eb484425db9d2a98d69494a883e1502b2559c"
+    },
+    {
+      "label": "repo_market.repay_repo#1",
+      "contract": "CATXUHW5T7DIHD53YRTUXYFSMUHRVCUSBMEOEWTUGLDZH4MZ32ASUBCX",
+      "method": "repay_repo",
+      "txHash": "592730c4368712820779d7dd5be05d8a1b8fde119114ef38a5b9c8daeb1e6f66",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:43.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/592730c4368712820779d7dd5be05d8a1b8fde119114ef38a5b9c8daeb1e6f66"
+    },
+    {
+      "label": "repo_market.open_repo#2",
+      "contract": "CATXUHW5T7DIHD53YRTUXYFSMUHRVCUSBMEOEWTUGLDZH4MZ32ASUBCX",
+      "method": "open_repo",
+      "txHash": "397184d28ed8629d7bf91c40c1674b75c7830056aae42be4092daae0484a011d",
+      "ledger": 0,
+      "timestamp": "2026-12-19T00:34:47.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/397184d28ed8629d7bf91c40c1674b75c7830056aae42be4092daae0484a011d"
+    }
+  ]
+}

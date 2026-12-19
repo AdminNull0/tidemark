@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TideMark protocol emblem">
+  <title>TideMark</title>
+  <desc>TideMark multi-oracle guarded RWA repo emblem</desc>
+  <style>
+    .bg { fill: #0d1016; }
+    .ring { stroke: #d49b38; }
+    .bar { fill: #f3efe6; }
+    .node { fill: #d49b38; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #f4f1ea; }
+      .ring { stroke: #9b6b18; }
+      .bar { fill: #12161f; }
+      .node { fill: #9b6b18; }
+    }
+  </style>
+  <rect class="bg" x="2" y="2" width="60" height="60" rx="8" />
+  <circle class="ring" cx="32" cy="32" r="21" fill="none" stroke-width="3" stroke-dasharray="102 30" stroke-dashoffset="-15" />
+  <rect class="bar" x="15" y="30" width="34" height="4" rx="1.5" />
+  <rect class="bar" x="29" y="17" width="6" height="30" rx="1.5" />
+  <circle class="node" cx="15" cy="32" r="3.5" />
+  <circle class="node" cx="49" cy="32" r="3.5" />
+</svg>
