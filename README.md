@@ -1,16 +1,27 @@
-# TideMark — Guarded RWA T-Bill Repo & Instant Liquidity Desk on Stellar Protocol 30
+# TideMark — Multi-Oracle Guarded RWA T-Bill Repo & Instant Liquidity Desk on Stellar Protocol 30
 
-**Live App:** https://tidemark.admin-null0.workers.dev  
+**Live Interactive App:** https://tidemark.admin-null0.workers.dev  
+**Demo Video (90s Narrated Walkthrough):** https://youtu.be/8--syVWnMds  
 **Network:** Stellar Testnet (Soroban Protocol 30)  
 **Repository:** https://github.com/AdminNull0/tidemark  
 
-![TideMark Repo Desk](public/screenshots/desktop-desk.png)
+![TideMark Swiss Broadsheet Repo Desk](public/screenshots/desktop-desk-settled.png)
 
 ## Why TideMark
 
-Tokenized T-Bills on Stellar have crossed $5B, yet holders still face settlement delays when they need immediate USDC liquidity—and DeFi lending pools remain exposed to single-oracle price manipulation. **TideMark** is a Soroban Protocol 30 institutional repo desk that lets holders post tokenized T-Bills (`tTBILL`) as collateral to borrow `tUSDC` at deterministic fixed terms (7d / 14d / 30d) with **Protocol 30 Muxed Deposit routing (`M...`)** and a cross-contract **3-Feed `OracleGuard`** that atomically reverts any repo if feed spread exceeds `150 bps` or any publisher quote goes stale.
+Tokenized T-Bills on Stellar have crossed $5B, yet holders still wait days for settlement when they need immediate USDC liquidity—and DeFi lending pools remain exposed to single-oracle price manipulation. **TideMark** is a Soroban Protocol 30 institutional repo desk where holders post tokenized T-Bills (`tTBILL`) as collateral to borrow `tUSDC` at deterministic fixed terms (7d / 14d / 30d), routed through **Protocol 30 Muxed Deposit accounts (`M...`, CAP-0067)** and protected by a cross-contract **3-Feed `OracleGuard`** that atomically reverts any borrow if publisher spread exceeds `150 bps` or any feed breaches TTL.
 
-## Live Deployed Stellar Testnet Contracts
+## Key Capabilities (All Live on Stellar Testnet)
+
+- **1-Click Testnet Signer + Freighter Support:** Judges and operators can either connect Freighter or spin up a live in-memory Friendbot-funded Testnet keypair in one click, mint `10,000 tTBILL`, and settle real Soroban transactions without leaving the browser.
+- **Protocol 30 Muxed Vault Routing (`M...`):** Every repo position is tagged with an institutional muxed vault memo ID (`M...`) encoded directly into Stellar Protocol 30 settlement flows.
+- **Cross-Contract 3-Feed `OracleGuard`:** Computes the live median across three independent price publishers (Pyth-style, Reflector, RedStone) and enforces both a `150 bps` spread circuit breaker and staleness TTL before `RepoMarket::open_repo` transfers a single stroop.
+- **Live Soroban VM Attack Lab:** Inject a `+505 bps` outlier, stale feed TTL, or `>85%` LTV breach directly into the live Stellar Testnet Soroban RPC VM and inspect the exact `HostError: Error(Contract, #5)` atomic revert alongside a live AI Treasury Risk Brief.
+- **tUSDC Liquidity Vault & Verifiable Proof Ledger:** Supply deterministic fixed-term `tUSDC` liquidity and audit every deployed contract ID and confirmed transaction hash directly on Stellar Expert.
+
+![TideMark OracleGuard Attack Lab](public/screenshots/desktop-oracle-lab.png)
+
+## Live Deployed Stellar Testnet Contracts (Protocol 30)
 
 | Contract | Stellar Testnet Contract ID | Explorer |
 |---|---|---|
@@ -31,11 +42,28 @@ Tokenized T-Bills on Stellar have crossed $5B, yet holders still face settlement
 ## Try It Live in 30 Seconds
 
 1. Open **https://tidemark.admin-null0.workers.dev**.
-2. Click **1-Click Testnet Signer** (funds an ephemeral in-memory Testnet keypair via Friendbot) or **Connect Freighter**.
+2. Click **1-Click Testnet Signer** (funds an ephemeral in-memory Testnet keypair via Friendbot) or **Freighter**.
 3. Click **Faucet +10,000 tTBILL** and **Open Guarded Repo** to sign and settle a real Soroban Testnet transaction.
-4. Open **OracleGuard & Attack Lab** and click **Test Spread Poison (>150 bps)** to trigger a live Soroban VM contract revert (`OracleSpreadBreach`).
+4. Open **OracleGuard Lab** (`3` or via `⌘K`) and click **Spread Poison (>150 bps)** to trigger a live Soroban VM contract revert (`ContractRevert #5`), then click **Generate Brief** for a live Treasury Risk Brief.
 
-![OracleGuard Attack Lab](public/screenshots/desktop-oracle-lab.png)
+## Architecture
+
+```
+Browser UI (React 19 + Swiss Broadsheet Design System + Freighter / Ephemeral Keypair)
+  │  Same-origin API + Strict CSP + Zero localStorage secrets
+  ▼
+Cloudflare Worker BFF (Hono + Stellar SDK + Service Binding -> Null AI Gateway)
+  ├── /api/state           -> Live Soroban RPC ledger, OracleGuard median, vault & repo book
+  ├── /api/tx/prepare      -> Builds & simulates unsigned Soroban XDR (faucet / supply / open / repay)
+  ├── /api/tx/submit       -> Submits signed XDR to Stellar Testnet & polls ledger confirmation
+  ├── /api/oracle/simulate -> Injects live attack vectors into Soroban VM & returns HostError revert
+  └── /api/ai/risk-brief   -> Live treasury risk brief via Null AI Gateway Service Binding
+  ▼
+Stellar Testnet (Soroban Protocol 30)
+  ├── RepoMarket  (open_repo, repay_repo, supply_usdc, Protocol 30 muxed vault memo routing)
+  ├── OracleGuard (3-feed median, 150 bps spread circuit breaker, TTL staleness guard)
+  └── tTBILL / tUSDC (CAP-0046 SAC-compatible Soroban tokens with testnet faucet)
+```
 
 ## How to Run Locally
 
@@ -45,7 +73,14 @@ npm test
 npm run dev
 ```
 
-To re-deploy fresh contracts to Stellar Testnet:
+To build and test the Soroban Rust contracts:
+
+```bash
+cd contracts
+cargo test
+```
+
+To deploy fresh contracts to Stellar Testnet:
 
 ```bash
 node scripts/deploy-testnet.mjs

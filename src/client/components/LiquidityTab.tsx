@@ -73,7 +73,7 @@ export function LiquidityTab({ snapshot, balances, busy, onExecute }: Props) {
               type="button"
               className="btn"
               disabled={Boolean(busy) || !balances}
-              onClick={() => onExecute('faucet_usdc', { action: 'faucet_drip', token: 'tusdc', amount: 10000 })}
+              onClick={() => onExecute('faucet_usdc', { action: 'faucet_drip', token: 'tUSDC', amount: 10000 })}
             >
               {busy === 'faucet_usdc' ? 'Minting…' : 'Faucet +10,000 tUSDC'}
             </button>

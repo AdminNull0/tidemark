@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowRight, Coins } from 'lucide-react';
 import type { AccountBalances, MarketSnapshot } from '../../shared/types';
 import { deriveMuxedVaultAddress } from '../../shared/muxed';
 
@@ -28,49 +29,47 @@ export function DeskTab({ snapshot, balances, busy, onConnectSession, onExecute 
 
   return (
     <>
-      <section className="workflow-strip" aria-label="Quickstart Execution Steps">
-        <div className="workflow-step">
-          <div className="workflow-step-head">
-            <span className="workflow-idx">01 · FUND SIGNER</span>
-            <span className={`status-pill ${balances ? 'ok' : ''}`}>{balances ? 'READY' : 'STEP 1'}</span>
-          </div>
-          <p className="workflow-desc">Create an in-memory Testnet keypair funded via Friendbot, or connect Freighter.</p>
-          {!balances && (
+      <section className="rail-bar" aria-label="Testnet Settlement Rail">
+        <div className="rail-steps">
+          <span>
+            <strong className="rail-step-idx">01</strong>
+            {balances ? 'Signer funded' : 'Fund Friendbot signer'}
+          </span>
+          <ArrowRight size={13} aria-hidden="true" />
+          <span>
+            <strong className="rail-step-idx">02</strong>
+            {balances && balances.tbill > 0 ? `${balances.tbill.toLocaleString()} tTBILL ready` : 'Mint tTBILL collateral'}
+          </span>
+          <ArrowRight size={13} aria-hidden="true" />
+          <span>
+            <strong className="rail-step-idx">03</strong>
+            Settle guarded repo on Soroban
+          </span>
+        </div>
+
+        <div className="topbar-actions">
+          {!balances ? (
             <button type="button" className="btn" disabled={Boolean(busy)} onClick={onConnectSession}>
-              1-Click Friendbot Signer
+              Fund Testnet Signer
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn"
+              disabled={Boolean(busy)}
+              onClick={() => onExecute('faucet_tbill', { action: 'faucet_drip', token: 'tTBILL', amount: 10000 })}
+            >
+              <Coins size={14} aria-hidden="true" />
+              {busy === 'faucet_tbill' ? 'Minting…' : 'Faucet +10,000 tTBILL'}
             </button>
           )}
-        </div>
-        <div className="workflow-step">
-          <div className="workflow-step-head">
-            <span className="workflow-idx">02 · MINT COLLATERAL</span>
-            <span className={`status-pill ${balances && balances.tbill > 0 ? 'ok' : ''}`}>
-              {balances ? `${balances.tbill.toLocaleString()} tTBILL` : 'STEP 2'}
-            </span>
-          </div>
-          <p className="workflow-desc">Drip tokenized T-Bills on Stellar Testnet directly from the `tTBILL` Soroban contract.</p>
-          <button
-            type="button"
-            className="btn"
-            disabled={Boolean(busy) || !balances}
-            onClick={() => onExecute('faucet_tbill', { action: 'faucet_drip', token: 'tbill', amount: 10000 })}
-          >
-            {busy === 'faucet_tbill' ? 'Minting…' : 'Faucet +10,000 tTBILL'}
-          </button>
-        </div>
-        <div className="workflow-step">
-          <div className="workflow-step-head">
-            <span className="workflow-idx">03 · SETTLE REPO</span>
-            <span className="status-pill ok">ORACLE {snapshot.oracle.spreadBps} BPS</span>
-          </div>
-          <p className="workflow-desc">Borrow tUSDC against tTBILL with atomic 3-feed OracleGuard verification & muxed routing.</p>
         </div>
       </section>
 
       <div className="desk-split">
         <section className="panel" aria-label="Live On-Chain Repo Positions">
           <div className="panel-header">
-            <h2 className="panel-title">Live On-Chain Repo Positions ({snapshot.positions.length})</h2>
+            <h2 className="panel-title">On-Chain Repo Book ({snapshot.positions.length})</h2>
             <span className="status-pill ok">LEDGER #{snapshot.latestLedger}</span>
           </div>
           <div className="table-wrap">
@@ -82,7 +81,7 @@ export function DeskTab({ snapshot, balances, busy, onConnectSession, onExecute 
                   <th>Muxed Vault</th>
                   <th className="num">Collateral</th>
                   <th className="num">Debt (tUSDC)</th>
-                  <th className="num">Health</th>
+                  <th className="num">LTV</th>
                   <th>Status</th>
                   <th className="num">Action</th>
                 </tr>
@@ -99,10 +98,16 @@ export function DeskTab({ snapshot, balances, busy, onConnectSession, onExecute 
                       <td className="num">{pos.collateralTbill.toLocaleString()} tTBILL</td>
                       <td className="num">${pos.totalDebtUsdc.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
                       <td className="num">
-                        <span className="hf-track" aria-hidden="true">
-                          <span className={`hf-fill ${hfClass}`} style={{ inlineSize: `${hfPct}%` }} />
-                        </span>
-                        {(pos.currentLtvBps / 100).toFixed(1)}%
+                        {pos.status === 'Active' ? (
+                          <>
+                            <span className="hf-track" aria-hidden="true">
+                              <span className={`hf-fill ${hfClass}`} style={{ inlineSize: `${hfPct}%` }} />
+                            </span>
+                            {(pos.currentLtvBps / 100).toFixed(1)}%
+                          </>
+                        ) : (
+                          <span className="mono">Settled</span>
+                        )}
                       </td>
                       <td>
                         <span className={`status-pill ${pos.status === 'Active' ? 'ok' : ''}`}>{pos.status}</span>
@@ -129,7 +134,7 @@ export function DeskTab({ snapshot, balances, busy, onConnectSession, onExecute 
           </div>
         </section>
 
-        <section className="panel" aria-label="Open Guarded Repo Order Ticket">
+        <section className="panel" aria-label="Repo Order Ticket">
           <div className="panel-header">
             <h2 className="panel-title">Repo Order Ticket</h2>
             <div className="segmented" role="group" aria-label="Repo Term Days">
@@ -147,42 +152,44 @@ export function DeskTab({ snapshot, balances, busy, onConnectSession, onExecute 
           </div>
 
           <div className="panel-body">
-            <div className="field-group">
-              <label className="field-label" htmlFor="tm-col">
-                <span>Collateral (tTBILL)</span>
-                <span className="mono">NAV ${nav.toFixed(4)}</span>
-              </label>
-              <input
-                id="tm-col"
-                type="number"
-                min="1"
-                step="100"
-                className="input tabular-nums"
-                value={collateral}
-                onChange={(e) => setCollateral(e.target.value)}
-              />
-            </div>
+            <div className="field-grid">
+              <div className="field-group">
+                <label className="field-label" htmlFor="tm-col">
+                  <span>Collateral (tTBILL)</span>
+                  <span className="mono">${nav.toFixed(4)}</span>
+                </label>
+                <input
+                  id="tm-col"
+                  type="number"
+                  min="1"
+                  step="100"
+                  className="input tabular-nums"
+                  value={collateral}
+                  onChange={(e) => setCollateral(e.target.value)}
+                />
+              </div>
 
-            <div className="field-group">
-              <label className="field-label" htmlFor="tm-borrow">
-                <span>Borrow Principal (tUSDC)</span>
-                <span className="mono">Max LTV {maxLtvPct.toFixed(0)}%</span>
-              </label>
-              <input
-                id="tm-borrow"
-                type="number"
-                min="1"
-                step="100"
-                className="input tabular-nums"
-                value={borrow}
-                onChange={(e) => setBorrow(e.target.value)}
-              />
+              <div className="field-group">
+                <label className="field-label" htmlFor="tm-borrow">
+                  <span>Borrow (tUSDC)</span>
+                  <span className="mono">≤{maxLtvPct.toFixed(0)}%</span>
+                </label>
+                <input
+                  id="tm-borrow"
+                  type="number"
+                  min="1"
+                  step="100"
+                  className="input tabular-nums"
+                  value={borrow}
+                  onChange={(e) => setBorrow(e.target.value)}
+                />
+              </div>
             </div>
 
             <div className="field-group">
               <label className="field-label" htmlFor="tm-memo">
                 <span>Protocol 30 Muxed Vault Memo ID</span>
-                <span className="mono">{muxedAddr.slice(0, 10)}…</span>
+                <span className="mono">{muxedAddr.slice(0, 12)}…</span>
               </label>
               <input
                 id="tm-memo"
@@ -200,11 +207,11 @@ export function DeskTab({ snapshot, balances, busy, onConnectSession, onExecute 
                 <span className="preview-v">{ltvPct.toFixed(2)}%</span>
               </div>
               <div className="preview-item">
-                <span className="preview-k">Fixed Term APR</span>
+                <span className="preview-k">Fixed APR</span>
                 <span className="preview-v">{aprLabel} ({termDays}d)</span>
               </div>
               <div className="preview-item">
-                <span className="preview-k">Collateral Value</span>
+                <span className="preview-k">Collateral</span>
                 <span className="preview-v">${colUsd.toFixed(2)}</span>
               </div>
               <div className="preview-item">

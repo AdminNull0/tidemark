@@ -1,52 +1,53 @@
-/* W3C DTCG 2025.10 Three-Tier Token Contract — Swiss Treasury Ledger (OKLCH) */
+/* W3C DTCG 2025.10 Three-Tier Token Contract — Swiss Broadsheet Treasury (OKLCH Daylight) */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Semantic Surfaces (tonal obsidian elevation — zero blurred drop shadows) */
-  --surface-canvas: oklch(0.13 0.009 250);
-  --surface-sidebar: oklch(0.15 0.010 250);
-  --surface-panel: oklch(0.17 0.010 250);
-  --surface-subpanel: oklch(0.195 0.011 250);
-  --surface-recessed: oklch(0.105 0.008 250);
-  --surface-overlay: oklch(0.145 0.010 250);
+  /* Semantic Surfaces (warm archival paper -> crisp ledger sheet -> recessed stone) */
+  --surface-canvas: oklch(0.968 0.009 85);
+  --surface-sidebar: oklch(0.952 0.011 85);
+  --surface-panel: oklch(0.992 0.004 85);
+  --surface-subpanel: oklch(0.962 0.009 85);
+  --surface-recessed: oklch(0.938 0.012 85);
+  --surface-overlay: oklch(0.994 0.003 85);
 
-  /* Semantic Hairlines & Borders */
-  --border-hairline: oklch(0.27 0.013 250);
-  --border-strong: oklch(0.38 0.016 250);
-  --border-grid-rail: oklch(1 0 0 / 0.045);
+  /* Semantic Hairlines & Editorial Rules */
+  --border-hairline: oklch(0.845 0.013 85);
+  --border-strong: oklch(0.24 0.015 255);
+  --border-grid-rail: oklch(0.22 0.012 255 / 0.035);
 
-  /* Semantic Typography Ink */
-  --text-primary: oklch(0.95 0.007 82);
-  --text-secondary: oklch(0.75 0.011 250);
-  --text-muted: oklch(0.62 0.011 250);
-  --text-on-accent: oklch(0.14 0.015 72);
+  /* Semantic Typography Ink (WCAG 2.2 AA > 11:1 primary, > 6:1 secondary) */
+  --text-primary: oklch(0.18 0.014 255);
+  --text-secondary: oklch(0.39 0.014 255);
+  --text-muted: oklch(0.49 0.013 255);
+  --text-on-accent: oklch(0.985 0.004 85);
 
-  /* Single Primary Accent: Warm Treasury Brass */
-  --accent-primary: oklch(0.77 0.145 72);
-  --accent-hover: oklch(0.82 0.14 72);
-  --accent-tint: oklch(0.77 0.145 72 / 0.14);
-  --accent-border: oklch(0.77 0.145 72 / 0.45);
+  /* Single Signature Accent: Deep Banknote Treasury Forest */
+  --accent-primary: oklch(0.36 0.088 158);
+  --accent-hover: oklch(0.30 0.082 158);
+  --accent-tint: oklch(0.36 0.088 158 / 0.09);
+  --accent-border: oklch(0.36 0.088 158 / 0.35);
 
   /* Semantic Telemetry States ONLY */
-  --state-ok: oklch(0.73 0.145 155);
-  --state-ok-tint: oklch(0.73 0.145 155 / 0.14);
-  --state-warn: oklch(0.79 0.145 80);
-  --state-warn-tint: oklch(0.79 0.145 80 / 0.14);
-  --state-danger: oklch(0.66 0.205 26);
-  --state-danger-tint: oklch(0.66 0.205 26 / 0.15);
+  --state-ok: oklch(0.40 0.11 155);
+  --state-ok-tint: oklch(0.40 0.11 155 / 0.10);
+  --state-warn: oklch(0.50 0.12 68);
+  --state-warn-tint: oklch(0.58 0.13 68 / 0.12);
+  --state-danger: oklch(0.48 0.175 24);
+  --state-danger-tint: oklch(0.48 0.175 24 / 0.10);
 
-  /* Typography & Rhythm */
-  --font-sans: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+  /* Editorial Serif + Technical Sans + Mono */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --header-height: 56px;
-  --sidebar-width: 236px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --header-height: 54px;
+  --sidebar-width: 224px;
 }
 
-@supports (color: color(display-p3 0.85 0.62 0.20)) {
+@supports (color: color(display-p3 0.08 0.36 0.25)) {
   :root {
-    --accent-primary: oklch(0.78 0.15 72);
+    --accent-primary: oklch(0.36 0.095 158);
   }
 }

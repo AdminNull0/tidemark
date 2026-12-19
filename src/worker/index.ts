@@ -17,6 +17,7 @@ import {
 
 interface Env {
   ASSETS?: { fetch: (req: Request) => Promise<Response> };
+  NULL_AI_GATEWAY?: { fetch: (req: Request | string, init?: RequestInit) => Promise<Response> };
   STELLAR_RPC_URL?: string;
   STELLAR_HORIZON_URL?: string;
   STELLAR_NETWORK_PASSPHRASE?: string;
@@ -161,7 +162,7 @@ app.post('/api/attack/simulate', async (c) => {
 });
 
 app.post('/api/ai/risk-brief', async (c) => {
-  const token = c.env.GATEWAY_TOKEN;
+  const token = c.env.GATEWAY_TOKEN?.trim();
   if (!token) {
     return c.json(
       { error: 'Null AI Gateway token is not configured on Worker environment (fail-closed).' },
@@ -194,15 +195,14 @@ app.post('/api/ai/risk-brief', async (c) => {
       `Active Positions: ${snapshot.pool.activePositions}, Total Positions: ${snapshot.pool.totalPositions}`,
     ].join('\n');
 
-    const aiRes = await fetch(targetUrl, {
+    const aiReq = new Request(targetUrl, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${token}`,
-        'x-null-fallback': 'true',
       },
       body: JSON.stringify({
-        model: 'triage',
+        model: 'gemini:gemini-flash-lite-latest',
         temperature: 0.2,
         max_tokens: 320,
         messages: [
@@ -214,9 +214,13 @@ app.post('/api/ai/risk-brief', async (c) => {
         ],
       }),
     });
+    const aiRes = c.env.NULL_AI_GATEWAY
+      ? await c.env.NULL_AI_GATEWAY.fetch(aiReq)
+      : await fetch(aiReq);
 
     if (!aiRes.ok) {
-      return c.json({ error: `Null AI Gateway returned HTTP ${aiRes.status}` }, 502);
+      const detail = (await aiRes.text().catch(() => '')).slice(0, 180);
+      return c.json({ error: `Null AI Gateway returned HTTP ${aiRes.status}: ${detail}` }, 502);
     }
 
     const aiJson = (await aiRes.json()) as {

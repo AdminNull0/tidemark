@@ -24,8 +24,8 @@ export function fetchAccount(address: string): Promise<AccountBalances> {
 
 export function prepareTx(payload: Record<string, unknown>): Promise<{
   xdr: string;
-  networkPassphrase: string;
-  summary: string;
+  minResourceFee: string;
+  action: string;
 }> {
   return jsonFetch('/api/tx/prepare', {
     method: 'POST',
